@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="FRIEND">
+  <title>FRIEND</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --void: #000; --whisper: #e8e5e4; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; background: var(--void); }
+    .friend-video { position: fixed; inset: 0; overflow: hidden; background: var(--void); }
+    .friend-video video { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .friend-video__back { object-fit: cover; filter: blur(28px) brightness(.45); transform: scale(1.15); }
+    .friend-video__front { object-fit: contain; }
+    .friend-asked { position: absolute; z-index: 2; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 64px); width: min(92vw, 560px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: center; color: var(--whisper); text-shadow: 0 0 10px var(--void), 0 1px 2px var(--void); pointer-events: none; }
+    .friend-asked li { font-size: 13px; line-height: 1.35; opacity: .35; overflow-wrap: anywhere; }
+    .friend-asked li:last-child { font-size: clamp(16px, 2.4vw, 22px); opacity: .95; animation: asked-in .9s ease-out both; }
+    @keyframes asked-in { from { opacity: 0; transform: translateY(6px); } to { opacity: .95; transform: none; } }
+    .friend-ask { position: absolute; z-index: 3; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); width: min(92vw, 440px); transform: translateX(-50%); margin: 0; }
+    .friend-ask input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 2px; background: rgb(0 0 0 / 42%); backdrop-filter: blur(6px); color: var(--whisper); font: 16px "Segoe UI", Roboto, system-ui, sans-serif; outline: none; user-select: text; }
+    .friend-ask input::placeholder { color: rgb(230 224 222 / 48%); }
+    .friend-ask input:focus-visible { border-color: rgb(255 255 255 / 38%); }
+    @media (max-aspect-ratio: 3/4) { .friend-video__front { object-fit: cover; } }
+  </style>
+</head>
+<body>
+  <main class="friend-video" aria-label="FRIEND">
+    <video class="friend-video__back" src="./FRIEND.mp4" loop muted autoplay playsinline preload="auto" aria-hidden="true"></video>
+    <video class="friend-video__front" src="./FRIEND.mp4" loop autoplay playsinline preload="auto" aria-label="FRIEND"></video>
+    <ul class="friend-asked" aria-live="polite"></ul>
+    <form class="friend-ask" autocomplete="off">
+      <input type="text" placeholder="Pregunta lo que quieras." aria-label="Pregunta lo que quieras." maxlength="160" enterkeyhint="send">
+    </form>
+  </main>
+  <script>
+    (() => {
+      const videos = [...document.querySelectorAll("video")];
+      const back = videos[0];
+      const front = videos[1];
+      front.volume = 0.65;
+      for (const video of videos) {
+        void video.play().catch(() => {
+          front.muted = true;
+          void video.play().catch(() => undefined);
+        });
+      }
+      const form = document.querySelector(".friend-ask");
+      const input = form.querySelector("input");
+      const list = document.querySelector(".friend-asked");
+      const questions = [];
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        questions.push(text);
+        if (questions.length > 3) questions.shift();
+        list.replaceChildren(...questions.map((question) => {
+          const item = document.createElement("li");
+          item.textContent = question;
+          return item;
+        }));
+        input.value = "";
+      });
+    })();
+  </script>
+</body>
+</html>
