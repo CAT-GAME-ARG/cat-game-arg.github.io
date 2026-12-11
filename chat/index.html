@@ -42,7 +42,7 @@
       front.volume = 0.65;
       for (const video of videos) {
         void video.play().catch(() => {
-          front.muted = true;
+          front.muted = true; const unlockSound = () => { front.muted = false; front.volume = 0.65; void front.play().catch(() => {}); }; window.addEventListener("pointerdown", unlockSound, { once: true, capture: true }); window.addEventListener("keydown", unlockSound, { once: true, capture: true });
           void video.play().catch(() => undefined);
         });
       }
