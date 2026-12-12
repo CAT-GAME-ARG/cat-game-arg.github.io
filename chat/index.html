@@ -16,7 +16,7 @@
     .friend-video__front { object-fit:contain; }
     @media (max-aspect-ratio:3/4) { .friend-video__front { object-fit:cover; } }
     .friend-chat-history { position:absolute; z-index:2; left:50%; bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px); width:min(92vw,620px); max-height:min(48dvh,460px); transform:translateX(-50%); display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:10px; margin:0; padding:14px 8px; list-style:none; overflow:hidden; color:var(--whisper); text-shadow:0 0 10px var(--void),0 1px 2px var(--void); pointer-events:none; }
-    .friend-message { width:fit-content; max-width:94%; padding:5px 12px; background:rgb(0 0 0 / 28%); border:0; border-radius:2px; text-align:center; font-size:13px; line-height:1.45; overflow-wrap:anywhere; opacity:0; transform:translateY(16px); transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .65s ease; }
+    .friend-message { width:fit-content; max-width:94%; padding:5px 12px; background:transparent; border:0; border-radius:2px; text-align:center; font-size:13px; line-height:1.45; overflow-wrap:anywhere; opacity:0; transform:translateY(16px); transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .65s ease; }
     .friend-message.is-visible { opacity:1; transform:translateY(0); }
     .friend-message--user { align-self:center; }
     .friend-message--friend { align-self:center; color:var(--friend); }
@@ -196,12 +196,17 @@
       const input=form.querySelector("input");
       const button=form.querySelector("button");
       const list=document.querySelector(".friend-chat-history");
+      const insultWords=/\b(?:asshole|bastard|basura|bitch(?:es)?|bullshit|cabron(?:a|es|as)?|cunt|dick(?:head)?|dumbass|estupid[oa]s?|fuck(?:er|ers|ing|ed)?|gilipollas|idiot(?:s)?|imbecil(?:es)?|inutil(?:es)?|malparid[oa]s?|maricon(?:es)?|mierda|motherfucker|pajer[oa]s?|payas[oa]s?|pendej[oa]s?|perr[oa]s?|put[oa]s?|retard(?:ed)?|shit(?:head|ty)?|slut(?:s)?|stupid|tont[oa]s?|whore(?:s)?|zorr[oa]s?|coño|joder|ass(?:es)?)\b/;
       const memory={counts:Object.create(null),lastUnknown:-1};
       let nextId=0;
       let responseAt=0;
       let chapterComplete=new URLSearchParams(location.search).get("chapter1")==="complete";
       try { chapterComplete ||= localStorage.getItem("cat-game-chapter1-complete")==="true"; } catch { /* opcional */ }
       input.addEventListener("input",()=>{button.disabled=!input.value.trim();});
+      const containsInsult=(text)=>{
+        const normalized=text.toLowerCase().replace(/ñ/g,"__enye__").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/__enye__/g,"ñ").replace(/[^a-zñ0-9]+/g," ").trim();
+        return insultWords.test(normalized) || /\b(?:hijo|hija) de puta\b|\bvete a la mierda\b|\bfuck you\b/.test(normalized);
+      };
       const addMessage=(speaker,text)=>{
         const item=document.createElement("li"); item.className=`friend-message friend-message--${speaker}`;
         const body=document.createElement("p"); body.textContent=text;
@@ -212,6 +217,7 @@
       form.addEventListener("submit",(event)=>{
         event.preventDefault();
         const text=input.value.trim(); if(!text) return;
+        if(containsInsult(text)) { location.href="https://friend-follows-the-static.lovable.app"; return; }
         addMessage("user",text);
         const reply=findReply(text,memory,chapterComplete);
         input.value=""; button.disabled=true;
