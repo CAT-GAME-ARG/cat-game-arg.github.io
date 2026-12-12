@@ -179,15 +179,32 @@
       };
       const goBack = id => setScene(id || state.history.pop() || '1');
       const startGame = () => { state.scene='1'; state.history=[]; state.items=[]; state.children=[]; state.replacements={}; state.codes={}; startNormalMusic(); root.classList.remove('splash'); render(); };
-      const addItem = name => { if(!cardFiles[name] || state.items.includes(name)) return; state.items.push(name); renderInventory(); };
+      const addItem = name => { if(!cardFiles[name] || state.items.includes(name)) return; state.items.push(name); cardSound(true); renderInventory(); };
       const childCount = () => state.children.length;
       const awardChild = id => { if(!state.children.includes(id)) state.children.push(id); updateCounter(); maybeEnd(); };
       const updateCounter = () => { counter.textContent=`${childCount()}/7`; };
       const maybeEnd = () => { if(childCount()===7 && requiredCard('Flauta')) beginEnding(); };
       const startNormalMusic = () => { if(audio.normal) return; audio.normal=new Audio(A('PikminOst.mp4')); audio.normal.loop=true; audio.normal.volume=.42; audio.normal.play().catch(()=>{}); };
       const playTerror = () => { audio.normal?.pause(); audio.terror=new Audio(A('TerrorOst.mp4')); audio.terror.loop=true; audio.terror.volume=.65; audio.terror.play().catch(()=>{}); };
-      const unlockAudio = () => { startNormalMusic(); document.removeEventListener('pointerdown',unlockAudio,true); document.removeEventListener('keydown',unlockAudio,true); };
+      const unlockAudio = () => { document.removeEventListener('pointerdown',unlockAudio,true); document.removeEventListener('keydown',unlockAudio,true); };
       document.addEventListener('pointerdown',unlockAudio,true); document.addEventListener('keydown',unlockAudio,true);
+      let effectsContext;
+      const effectContext = () => { const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return null; effectsContext ||= new Ctx(); if(effectsContext.state==='suspended')effectsContext.resume().catch(()=>{}); return effectsContext; };
+      const cardSound = (up=true) => {
+        const ctx=effectContext(); if(!ctx)return;
+        const length=Math.floor(ctx.sampleRate*.11), buffer=ctx.createBuffer(1,length,ctx.sampleRate), data=buffer.getChannelData(0);
+        for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+        const src=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+        src.buffer=buffer; filter.type='lowpass'; filter.frequency.value=up?1550:980;
+        gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.linearRampToValueAtTime(.025,ctx.currentTime+.018); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.105);
+        src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
+      };
+      const typeSound = index => {
+        const ctx=effectContext(); if(!ctx)return;
+        const osc=ctx.createOscillator(), gain=ctx.createGain(); osc.type='triangle'; osc.frequency.value=[310,365,285,405][index%4];
+        gain.gain.setValueAtTime(.0001,ctx.currentTime); gain.gain.linearRampToValueAtTime(.012,ctx.currentTime+.008); gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.045);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+.05);
+      };
       const position = (el,rect) => { const [x,y,w,h]=rect; el.style.left=x+'%'; el.style.top=y+'%'; el.style.width=w+'%'; el.style.height=h+'%'; };
       const render = () => {
         const id=state.scene;
@@ -208,7 +225,7 @@
         inventory.replaceChildren();
         state.items.forEach((name,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='card'; b.style.setProperty('--tilt',`${(i%5-2)*2.2}deg`); b.style.setProperty('--layer',String(i+1)); b.setAttribute('aria-label',name); const img=document.createElement('img'); img.src=A(cardFiles[name]); img.alt=name; b.append(img); b.addEventListener('click',()=>openCard(name)); inventory.append(b); });
       };
-      const openCard = name => { const v=document.querySelector('#card-view'); v.hidden=false; v.querySelector('img').src=A(cardFiles[name]); v.querySelector('img').alt=name; v.querySelector('span').textContent=name; v.onclick=()=>{v.hidden=true;}; v.onkeydown=e=>{if(e.key==='Escape'||e.key==='Enter')v.hidden=true;}; };
+      const openCard = name => { const v=document.querySelector('#card-view'); cardSound(false); v.hidden=false; v.querySelector('img').src=A(cardFiles[name]); v.querySelector('img').alt=name; v.querySelector('span').textContent=name; v.onclick=()=>{cardSound(true);v.hidden=true;}; v.onkeydown=e=>{if(e.key==='Escape'||e.key==='Enter'){cardSound(true);v.hidden=true;}}; };
       const activate = action => {
         if(!action||transitioning) return;
         if(action.start){ startGame(); return; }
@@ -262,7 +279,7 @@
         copy.replaceChildren(); next.hidden=false;
         const text=dialogue[index]; let shown=0;
         const renderWords=()=>{copy.replaceChildren(); let remaining=shown; text.split(' ').forEach((word,i)=>{const span=document.createElement('span');span.className='word '+(i%2===0?'pink':'yellow');const n=Math.max(0,Math.min(word.length,remaining));span.textContent=word.slice(0,n);remaining-=n;copy.append(span); if(i<text.split(' ').length-1)copy.append(document.createTextNode(' '));});};
-        renderWords(); typeTimer=setInterval(()=>{shown++;renderWords();if(shown>=text.length)clearInterval(typeTimer);},38);
+        renderWords(); typeTimer=setInterval(()=>{shown++;typeSound(shown);renderWords();if(shown>=text.length)clearInterval(typeTimer);},38);
         state.endIndex=index;
       };
       document.querySelector('#next-line').addEventListener('click',()=>{ if(state.endIndex<11){ showDialogue(state.endIndex+1); } else { clearInterval(memoryTimer); startClimax(); } });
