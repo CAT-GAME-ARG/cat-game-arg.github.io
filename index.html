@@ -7,87 +7,26 @@
     <meta name="description" content="Detalles del archivo FRIEND." />
     <title>FRIEND — Detalles</title>
     <style>
-      :root {
-        color-scheme: dark;
-        font-family: "Courier New", monospace;
-        background: #050505;
-        color: #b6b6b6;
-      }
-
+      :root { color-scheme: dark; font-family: "Courier New", monospace; background: #050505; color: #b6b6b6; }
       * { box-sizing: border-box; }
-
       html, body { min-height: 100%; margin: 0; }
-
-      body {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        background:
-          radial-gradient(ellipse at 50% 48%, #101011 0, #080808 34%, #050505 72%);
-      }
-
-      body::after {
-        position: fixed;
-        inset: 0;
-        content: "";
-        pointer-events: none;
-        opacity: 0.13;
-        background: repeating-linear-gradient(
-          to bottom,
-          transparent 0,
-          transparent 3px,
-          rgb(255 255 255 / 3%) 4px
-        );
-      }
-
-      main {
-        width: min(100% - 48px, 560px);
-        min-height: 46vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-      }
-
-      .file-id {
-        margin: 0 0 34px;
-        color: #555;
-        font-size: 11px;
-        letter-spacing: 0.22em;
-      }
-
-      h1 {
-        margin: 0;
-        color: #c5c5c5;
-        font-size: clamp(22px, 5vw, 32px);
-        font-weight: 400;
-        letter-spacing: 0.28em;
-        text-indent: 0.28em;
-      }
-
-      .rule {
-        width: 54px;
-        height: 1px;
-        margin: 28px 0 0;
-        background: #432323;
-        box-shadow: 0 0 14px rgb(145 39 39 / 34%);
-      }
-
-      a {
-        position: fixed;
-        left: 24px;
-        bottom: 22px;
-        color: #686868;
-        font-size: 11px;
-        text-decoration: none;
-        letter-spacing: 0.08em;
-        transition: color 160ms ease;
-      }
-
-      a:hover, a:focus-visible { color: #d0d0d0; }
-      a:focus-visible { outline: 1px solid #777; outline-offset: 5px; }
+      body { min-height: 100vh; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 48%, #101011 0, #080808 34%, #050505 72%); }
+      body::after { position: fixed; inset: 0; content: ""; pointer-events: none; opacity: 0.13; background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgb(255 255 255 / 3%) 4px); }
+      main { width: min(100% - 48px, 560px); min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .file-id { margin: 0 0 34px; color: #555; font-size: 11px; letter-spacing: 0.22em; }
+      h1 { margin: 0; color: #c5c5c5; font-size: clamp(22px, 5vw, 32px); font-weight: 400; letter-spacing: 0.28em; text-indent: 0.28em; }
+      .rule { width: 54px; height: 1px; margin: 28px 0 0; background: #432323; box-shadow: 0 0 14px rgb(145 39 39 / 34%); }
+      a.back { position: fixed; left: 24px; bottom: 22px; color: #686868; font-size: 11px; text-decoration: none; letter-spacing: 0.08em; transition: color 160ms ease; }
+      a.back:hover, a.back:focus-visible { color: #d0d0d0; }
+      a.back:focus-visible { outline: 1px solid #777; outline-offset: 5px; }
+      .cat-game { position: fixed; z-index: 2; right: 15px; bottom: 14px; width: 28px; height: 14px; display: flex; align-items: center; justify-content: center; gap: 4px; opacity: 0.28; transition: opacity 220ms ease; }
+      .cat-game:hover, .cat-game:focus-visible { opacity: 0.76; }
+      .cat-game:focus-visible { outline: 1px solid #686868; outline-offset: 4px; }
+      .eye { position: relative; width: 8px; height: 4px; border-radius: 70% 35% 70% 35%; animation: blink 9s infinite; transform-origin: center; }
+      .eye::after { position: absolute; left: 50%; top: 50%; width: 2px; height: 3px; content: ""; border-radius: 50%; background: #090909; transform: translate(-50%, -50%); }
+      .eye-pink { background: #d77a9c; box-shadow: 0 0 5px rgb(215 122 156 / 30%); }
+      .eye-yellow { background: #d8c84e; box-shadow: 0 0 5px rgb(216 200 78 / 24%); animation-delay: 0.12s; }
+      @keyframes blink { 0%, 3%, 6%, 44%, 48%, 100% { transform: scaleY(1); } 4%, 46% { transform: scaleY(0.08); } }
     </style>
   </head>
   <body>
@@ -96,6 +35,7 @@
       <h1>DETALLES</h1>
       <span class="rule" aria-hidden="true"></span>
     </main>
-    <a href="https://friend-follows-the-static.lovable.app/">← Volver</a>
+    <a class="back" href="https://friend-follows-the-static.lovable.app/">← Volver</a>
+    <a class="cat-game" href="/game/" aria-label="Entrar al Cat Game" title=""><span class="eye eye-pink"></span><span class="eye eye-yellow"></span></a>
   </body>
 </html>
