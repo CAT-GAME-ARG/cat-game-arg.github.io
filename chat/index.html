@@ -7,61 +7,213 @@
   <meta name="description" content="FRIEND">
   <title>FRIEND</title>
   <style>
-    :root { color-scheme: dark; font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --void: #000; --whisper: #e8e5e4; }
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; overflow: hidden; background: var(--void); }
-    .friend-video { position: fixed; inset: 0; overflow: hidden; background: var(--void); }
-    .friend-video video { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .friend-video__back { object-fit: cover; filter: blur(28px) brightness(.45); transform: scale(1.15); }
-    .friend-video__front { object-fit: contain; }
-    .friend-asked { position: absolute; z-index: 2; left: 50%; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 64px); width: min(92vw, 560px); transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: center; color: var(--whisper); text-shadow: 0 0 10px var(--void), 0 1px 2px var(--void); pointer-events: none; }
-    .friend-asked li { font-size: 13px; line-height: 1.35; opacity: .35; overflow-wrap: anywhere; }
-    .friend-asked li:last-child { font-size: clamp(16px, 2.4vw, 22px); opacity: .95; animation: asked-in .9s ease-out both; }
-    @keyframes asked-in { from { opacity: 0; transform: translateY(6px); } to { opacity: .95; transform: none; } }
-    .friend-ask { position: absolute; z-index: 3; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); width: min(92vw, 440px); transform: translateX(-50%); margin: 0; }
-    .friend-ask input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 2px; background: rgb(0 0 0 / 42%); backdrop-filter: blur(6px); color: var(--whisper); font: 16px "Segoe UI", Roboto, system-ui, sans-serif; outline: none; user-select: text; }
-    .friend-ask input::placeholder { color: rgb(230 224 222 / 48%); }
-    .friend-ask input:focus-visible { border-color: rgb(255 255 255 / 38%); }
-    @media (max-aspect-ratio: 3/4) { .friend-video__front { object-fit: cover; } }
+    :root { color-scheme: dark; font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --void:#000; --whisper:#e8e5e4; --friend:#f2e8e9; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; min-height:100%; margin:0; overflow:hidden; background:var(--void); }
+    .friend-video { position:fixed; inset:0; overflow:hidden; background:var(--void); }
+    .friend-video video { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .friend-video__back { object-fit:cover; filter:blur(28px) brightness(.45); transform:scale(1.15); }
+    .friend-video__front { object-fit:contain; }
+    @media (max-aspect-ratio:3/4) { .friend-video__front { object-fit:cover; } }
+    .friend-chat-history { position:absolute; z-index:2; left:50%; bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px); width:min(92vw,560px); max-height:min(36dvh,380px); transform:translateX(-50%); display:flex; flex-direction:column; gap:7px; margin:0; padding:8px 5px; list-style:none; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgb(255 255 255 / 20%) transparent; color:var(--whisper); text-shadow:0 0 10px var(--void),0 1px 2px var(--void); }
+    .friend-message { width:fit-content; max-width:92%; padding:5px 8px; background:rgb(0 0 0 / 34%); border-left:1px solid rgb(255 255 255 / 38%); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .friend-message--user { align-self:flex-end; border-left:0; border-right:1px solid rgb(255 255 255 / 38%); text-align:right; }
+    .friend-message--friend { align-self:flex-start; color:var(--friend); }
+    .friend-message span { display:block; margin-bottom:2px; color:rgb(230 224 222 / 58%); font-size:9px; letter-spacing:.12em; }
+    .friend-message p { margin:0; }
+    .friend-message--friend p { font-size:clamp(14px,2.1vw,18px); }
+    .friend-ask { position:absolute; z-index:3; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); width:min(92vw,500px); transform:translateX(-50%); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; margin:0; }
+    .friend-ask input { width:100%; min-width:0; height:40px; padding:0 14px; border:1px solid rgb(255 255 255 / 14%); border-radius:2px; background:rgb(0 0 0 / 48%); backdrop-filter:blur(6px); color:var(--whisper); font:16px "Segoe UI",Roboto,system-ui,sans-serif; outline:none; user-select:text; }
+    .friend-ask input::placeholder { color:rgb(230 224 222 / 55%); }
+    .friend-ask input:focus-visible { border-color:rgb(255 255 255 / 42%); }
+    .friend-ask button { min-width:72px; height:40px; padding:0 12px; border:1px solid rgb(255 255 255 / 20%); border-radius:2px; background:rgb(0 0 0 / 58%); color:var(--whisper); font:13px "Segoe UI",Roboto,system-ui,sans-serif; cursor:pointer; }
+    .friend-ask button:disabled { opacity:.5; cursor:default; }
+    .friend-ask button:focus-visible { outline:1px solid rgb(255 255 255 / 55%); outline-offset:2px; }
   </style>
 </head>
 <body>
-  <main class="friend-video" aria-label="FRIEND">
+  <main class="friend-video" aria-label="Conversación con FRIEND">
     <video class="friend-video__back" src="./FRIEND.mp4" loop muted autoplay playsinline preload="auto" aria-hidden="true"></video>
     <video class="friend-video__front" src="./FRIEND.mp4" loop autoplay playsinline preload="auto" aria-label="FRIEND"></video>
-    <ul class="friend-asked" aria-live="polite"></ul>
+    <ul class="friend-chat-history" aria-label="Conversación actual" aria-live="polite" aria-relevant="additions"></ul>
     <form class="friend-ask" autocomplete="off">
-      <input type="text" placeholder="Pregunta lo que quieras." aria-label="Pregunta lo que quieras." maxlength="160" enterkeyhint="send">
+      <input type="text" placeholder="Pregunta lo que quieras." aria-label="Pregunta lo que quieras." maxlength="240" enterkeyhint="send">
+      <button type="submit" aria-label="Enviar pregunta" disabled>Enviar</button>
     </form>
   </main>
   <script>
     (() => {
-      const videos = [...document.querySelectorAll("video")];
-      const back = videos[0];
-      const front = videos[1];
-      front.volume = 0.65;
-      for (const video of videos) {
-        void video.play().catch(() => {
-          front.muted = true; const unlockSound = () => { front.muted = false; front.volume = 0.65; void front.play().catch(() => {}); }; window.addEventListener("pointerdown", unlockSound, { once: true, capture: true }); window.addEventListener("keydown", unlockSound, { once: true, capture: true });
-          void video.play().catch(() => undefined);
+      "use strict";
+      const front = document.querySelector(".friend-video__front");
+      const back = document.querySelector(".friend-video__back");
+      const volume = 0.65;
+      let soundEnabled = false;
+      const removeUnlock = () => {
+        document.removeEventListener("pointerdown", unlockSound, true);
+        document.removeEventListener("keydown", unlockSound, true);
+        document.removeEventListener("touchstart", unlockSound, true);
+      };
+      const unlockSound = () => {
+        front.muted = false;
+        front.volume = volume;
+        void front.play().then(() => {
+          soundEnabled = true;
+          removeUnlock();
+        }).catch(() => {
+          front.muted = true;
         });
-      }
-      const form = document.querySelector(".friend-ask");
-      const input = form.querySelector("input");
-      const list = document.querySelector(".friend-asked");
-      const questions = [];
-      form.addEventListener("submit", (event) => {
+      };
+      document.addEventListener("pointerdown", unlockSound, true);
+      document.addEventListener("keydown", unlockSound, true);
+      document.addEventListener("touchstart", unlockSound, { capture:true, passive:true });
+      back.muted = true;
+      void back.play().catch(() => undefined);
+      front.muted = false;
+      front.volume = volume;
+      void front.play().catch(() => {
+        if (soundEnabled) return;
+        front.muted = true;
+        void front.play().catch(() => undefined);
+      });
+
+      const CHAT_BANK = {
+        identity: [
+          { id:"who", phrases:["quien eres","cual es tu identidad","dime quien eres","eres alguien conocido","que eres"], answer:"¿Yo? Oh, vamos. ¿Acaso importa tanto el nombre de alguien con quien estás hablando?", repeat:["¿No te basta con eso? Qué exigente.","...","Qué maleducado. Y yo que estaba intentando ser amable contigo."] },
+          { id:"human", phrases:["eres humano","eres una persona","eres una persona real"], answer:"¿Y tú? Qué pregunta tan interesante..." },
+          { id:"god", phrases:["eres un dios","eres dios","eres una deidad"], answer:"JAJAJA. No, no, no. Qué aburrido sería eso." },
+          { id:"observed-since", phrases:["desde cuando nos observas","desde cuando nos miras","cuanto tiempo llevas observandonos","cuando empezaste a observarnos"], answer:"Desde antes de que supieras que había algo que observar.", repeat:["Ohhh... desde mucho antes.","¿De verdad quieres saberlo? Qué adorable."] },
+          { id:"know-us", phrases:["nos conoces","sabes quienes somos","nos reconoces","que sabes de nosotros"], answer:"Más de lo que me gustaría admitir. Aunque, siendo sincero, me encanta." },
+          { id:"where", phrases:["donde estas","en donde estas","donde te encuentras"], answer:"¿Dónde estás TÚ?" },
+          { id:"body", phrases:["tienes cuerpo","tienes forma fisica","como es tu cuerpo","tienes un cuerpo real"], answer:"Tengo tantos como necesito." },
+          { id:"name", phrases:["por que te llamas friend","por que ese nombre","que significa tu nombre","por que te llamas asi"], answer:"Porque los amigos siempre están ahí para ti. ¿Verdad?" }
+        ],
+        campaign: [
+          { id:"temple", phrases:["que paso en el templo","que habia en el templo","que vimos en el templo","que ocurrio en el templo"], answer:"Ohhh, ¿el templo? Qué bonito lugar. Me pregunto cuántas veces habéis pasado por alto lo que teníais delante." },
+          { id:"gerson", phrases:["quien era gerson","quien es gerson","que sabes de gerson","hablame de gerson"], answer:"Un anciano bastante interesante. Tenía cosas que yo quería. Y vosotros también, por lo que veo." },
+          { id:"oaths", phrases:["que son los juramentos vinculantes","juramentos vinculantes","que significa un juramento vinculante","como funcionan los juramentos"], answer:"Promesas. Pero de las de verdad. De esas que te quitan algo que nunca podrás recuperar. ¿No son preciosas?" },
+          { id:"knight", phrases:["quien es el caballero rugiente","caballero rugiente","quien es el roaring knight","que sabes del caballero"], answer:"Alguien que entiende que algunas cosas deben hacerse, aunque el mundo entero se oponga." },
+          { id:"lizard-eye", phrases:["que paso en ojo de lagarto","ojo de lagarto","que ocurrio en ojo de lagarto"], answer:"Oh, aquello fue un desastre. Aunque debo admitir que vosotros tuvisteis bastante que ver." },
+          { id:"undyne", phrases:["por que undyne tiene el martillo","martillo de undyne","como consiguio undyne el martillo","de quien es el martillo"], answer:"Porque algunas cosas tienen la mala costumbre de caer en las manos equivocadas." },
+          { id:"alfheim", phrases:["que esta pasando en alfheim","alfheim","que ocurre en alfheim","que sabes de alfheim"], answer:"Luz, oscuridad, guerras, promesas... Los mismos errores con distintos nombres. ¡Qué original!" },
+          { id:"ragnarok-cause", phrases:["quien esta provocando el ragnarok","quien provoca el ragnarok","quien causara el ragnarok","quien inicio el ragnarok"], answer:"¿Provocando? Qué palabra tan fea. A veces solo hace falta dejar de impedir que las cosas sucedan." }
+        ],
+        egg: [
+          { id:"egg", phrases:["que es el huevo","que significa el huevo","hablame del huevo","por que hay un huevo"], answer:"Un huevo. ¿Qué esperabas? ¿Una gallina?" },
+          { id:"egg-contains", phrases:["que contiene el huevo","que hay dentro del huevo","que tiene dentro","que contiene"], answer:"Quizás algo. Quizás nada. ¿No es maravilloso?" },
+          { id:"egg-origin", phrases:["de donde salio el huevo","de donde viene el huevo","cual es el origen del huevo"], answer:"De un lugar al que no deberíais haber llegado." },
+          { id:"egg-identify", phrases:["por que no podemos identificarlo","por que no se puede identificar el huevo","por que no podemos analizarlo","por que no sabemos que es"], answer:"Porque algunas cosas no están hechas para ser identificadas." },
+          { id:"egg-exists", phrases:["por que existe y no existe","como puede existir y no existir","el huevo existe y no existe"], answer:"JAJAJA. ¡POR FIN! Alguien está empezando a entenderlo." },
+          { id:"egg-danger", phrases:["es peligroso","el huevo es peligroso","puede hacernos dano"], answer:"¿Tú qué crees?" },
+          { id:"egg-destroy", phrases:["deberiamos destruirlo","podemos destruir el huevo","hay que destruir el huevo"], answer:"Oh, por favor. No arruines la diversión." },
+          { id:"egg-open", phrases:["que pasa si lo abrimos","que hay si abrimos el huevo","que pasa al abrirlo"], answer:"¿Y si dentro no hay nada? ¿Y si dentro estás tú?" }
+        ],
+        children: [
+          { id:"children", phrases:["que paso con los ninos","que les paso a los ninos","que ocurrio con los ninos"], answer:"Ohhh... ¿Ya has visto lo que ocurrió? Qué memoria tan bonita hemos creado juntos.", before:"¿Qué niños?", after:"Ohhh... ¿Ya has visto lo que ocurrió? Qué memoria tan bonita hemos creado juntos." },
+          { id:"who-killed", phrases:["quien mato a los ninos","quien asesino a los ninos"], answer:"¿Matar? Qué palabra tan desagradable. Nosotros solo jugábamos." },
+          { id:"was-it-you", phrases:["fuiste tu","tu mataste a los ninos","fuiste tu quien lo hizo","tienes la culpa"], answer:"¿Yo? ¿Por qué siempre queréis encontrar un culpable?" },
+          { id:"flautist", phrases:["que paso con el flautista","donde esta el flautista","quien era el flautista"], answer:"¿Qué flautista?" },
+          { id:"flute", phrases:["por que habia una flauta","para que era la flauta","que hacia la flauta"], answer:"Porque toda buena historia necesita música." },
+          { id:"why-children", phrases:["por que los ninos","por que habia ninos","por que eran ninos"], answer:"Porque querían jugar. Y yo también." },
+          { id:"fun", phrases:["te divertiste","te gusto jugar","fue divertido para ti"], answer:"¡MUCHÍSIMO! Aunque creo que ellos también." },
+          { id:"friends-meaning", phrases:["que significa friends","que significa la palabra friends"], answer:"Los amigos son para siempre. ¿No lo sabías?" },
+          { id:"save-children", phrases:["podemos salvarlos","se pueden salvar los ninos","hay forma de rescatarlos"], answer:"¿Salvarlos de qué? Ya están exactamente donde deben estar." }
+        ],
+        cats: [
+          { id:"like-cats", phrases:["te gustan los gatos","te gustan los michis"], answer:"Me encantan. Son criaturas tan... perfectas." },
+          { id:"cat-being", phrases:["eres un gato","eres gato","eres un michi"], answer:"Miau." },
+          { id:"trust-cats", phrases:["por que no debemos confiar en los gatos","no confiar en los gatos","deberiamos confiar en los gatos"], answer:"¿Quién te dijo eso? Qué persona tan desagradable." },
+          { id:"tail", phrases:["tienes cola","cuantas colas tienes","tienes una cola"], answer:"¿Cuántas quieres que tenga?" },
+          { id:"colors", phrases:["por que tus colores son amarillo y rosa","por que eres amarillo y rosa","por que el rosa y el amarillo","que significan tus colores"], answer:"¿No combinan estupendamente?" },
+          { id:"eyes", phrases:["tienes ojos","cuantos ojos tienes","tienes mas ojos"], answer:"Más de los que necesitas." },
+          { id:"really", phrases:["que eres realmente","que eres en realidad","cual es tu verdadera naturaleza"], answer:"¿De verdad quieres saberlo? Qué adorable.", repeat:["¿Todavía no lo sabes? Qué decepcionante. JAJAJA.","...","Qué pregunta tan peligrosa. Miau."] }
+        ],
+        freedom: [
+          { id:"freedom", phrases:["que es la libertad","que significa la libertad","define libertad"], answer:"Poder hacer exactamente lo que quieres. Sin consecuencias. Sin reglas. Sin nadie que te detenga.", repeat:["Poder hacer lo que quieras... ¿te parece suficiente?","JAJAJA. Qué pregunta tan bonita."] },
+          { id:"are-free", phrases:["somos libres","eres libre","tenemos libertad"], answer:"JAJAJA. Qué pregunta tan bonita." },
+          { id:"game", phrases:["estamos en un juego","esto es un juego","es un videojuego","somos personajes de un juego"], answer:"¿No te estás divirtiendo?" },
+          { id:"control", phrases:["quien controla este mundo","quien controla el mundo","quien esta al mando"], answer:"Alguien tiene que mantener las cosas entretenidas." },
+          { id:"reality", phrases:["puedes cambiar la realidad","puedes alterar la realidad","controlas la realidad"], answer:"¿Cambiarla? Cariño, ¿quién te dijo que alguna vez fue estable?" },
+          { id:"rules", phrases:["que ocurre si rompemos las reglas","que pasa si rompemos las reglas","que pasa si desobedecemos"], answer:"¡ESO! ¡ESO ES LO QUE QUERÍA ESCUCHAR!" },
+          { id:"power", phrases:["que pasa si conseguimos demasiado poder","que ocurre si tenemos demasiado poder","que pasa si obtenemos poder"], answer:"Entonces quizás, solo quizás, las cosas empiecen a ponerse interesantes." },
+          { id:"after-ending", phrases:["que hay despues del final","que ocurre despues del final","que pasa cuando termina todo"], answer:"¿Después? ¿Quién dijo que habíamos terminado?" }
+        ],
+        uneasy: [
+          { id:"fear", phrases:["tienes miedo","te da miedo","sientes miedo"], answer:"... ¿Qué?", repeat:["No.","... ¿Por qué preguntas eso?","Deja de preguntar."] },
+          { id:"die", phrases:["puedes morir","eres mortal","puedes morirte"], answer:"JAJAJA. Qué gracioso.", repeat:["Qué gracioso.","¿Por qué quieres saberlo?","No vuelvas a preguntar eso."] },
+          { id:"creator", phrases:["quien te creo","quien te creo a ti","quien te hizo","quien te programo","quien te invento"], answer:"No estamos hablando de eso.", repeat:["He dicho que no estamos hablando de eso.","...","Cambiemos de tema."] },
+          { id:"enemy", phrases:["eres nuestro enemigo","eres mi enemigo","somos enemigos"], answer:"¿Enemigo? Yo creía que éramos amigos." },
+          { id:"help", phrases:["por que nos ayudas","por que me ayudas","nos estas ayudando"], answer:"¿Ayudaros? Oh, no, no, no. No confundas las cosas." },
+          { id:"want", phrases:["que quieres de nosotros","que quieres de mi","que es lo que quieres"], answer:"Que sigáis jugando." },
+          { id:"watch-why", phrases:["por que nos observas","por que nos miras","por que nos vigilas"], answer:"Porque vosotros sois muy, muy interesantes.", repeat:["Ya te lo dije. Sois interesantes.","Porque me gusta.","¿Te pone nervioso que te mire?"] },
+          { id:"stop-playing", phrases:["que pasa si dejamos de jugar","que ocurre si dejamos de jugar","y si dejamos de jugar","que pasa si paramos el juego"], answer:"...", repeat:["No hagas eso.","No. No, no, no.","Vuelve. Vamos a seguir jugando."] }
+        ]
+      };
+      const SECRET_WORDS = [
+        { phrase:"FREEDOM", answer:"Ohhh... Así que has encontrado esa palabra. ¿Te gusta? A mí me encanta." },
+        { phrase:"CAT", answer:"¿Miau? ¿Me llamabas?" },
+        { phrase:"FRIEND", answer:"¡AQUÍ ESTOY!" },
+        { phrase:"GERSON", answer:"Un viejo amigo. Aunque no sé si él diría lo mismo." },
+        { phrase:"FORGOTTEN MAN", answer:"No deberías hablar de personas que han sido olvidadas." },
+        { phrase:"GREEN", answer:"Una tienda maravillosa. Siempre tan generoso... ¡JAJAJA!" },
+        { phrase:"SPAMTON", answer:"Un pequeño vendedor con grandes ambiciones. Me recuerda a alguien." },
+        { phrase:"RAGNARÖK", answer:"El final de todo. O quizás el comienzo de algo mucho mejor." },
+        { phrase:"bf666yourbestfriend.exe", answer:"... Oh. Así que has llegado hasta aquí." },
+        { phrase:"¿QUIÉN ERES REALMENTE?", answer:"¿Todavía no lo sabes? Qué decepcionante. JAJAJA.", exact:true }
+      ];
+      const UNKNOWN = ["¿Eh?","Qué pregunta tan aburrida...","¿De verdad quieres saber eso?","No voy a responderte eso. Miau.","JAJAJAJAJA. ¡Siguiente pregunta!","Creo que estás pensando demasiado.","No sé. ¿Tú qué opinas?","...","Qué curioso que preguntes eso.","Oh, cariño. Hay cosas que es mejor no preguntar."];
+      const normalize = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").replace(/[^a-z0-9]+/g," ").trim();
+      const contains = (question, phrase) => { const p=normalize(phrase); return p.length>0 && (` ${question} `).includes(` ${p} `); };
+      const exactSecret = (question) => SECRET_WORDS.find((secret) => secret.exact && normalize(secret.phrase)===question);
+      const findReply = (raw, memory, complete) => {
+        const question=normalize(raw);
+        const special=exactSecret(question);
+        if(special) return special.answer;
+        const candidates=[];
+        for(const [category,items] of Object.entries(CHAT_BANK)) for(const item of items) for(const phrase of item.phrases) if(contains(question,phrase)) candidates.push({item,score:normalize(phrase).length+100});
+        for(const secret of SECRET_WORDS) if(!secret.exact && contains(question,secret.phrase)) candidates.push({secret,score:normalize(secret.phrase).length});
+        candidates.sort((a,b)=>b.score-a.score);
+        const selected=candidates[0];
+        if(selected?.secret) return selected.secret.answer;
+        if(selected?.item){
+          const item=selected.item;
+          const count=memory.counts[item.id]||0;
+          memory.counts[item.id]=count+1;
+          if(item.before && !complete) return item.before;
+          if(item.after && complete) return item.after;
+          if(item.repeat?.length && count>0) return item.repeat[Math.min(count-1,item.repeat.length-1)];
+          return item.answer;
+        }
+        let index=Math.floor(Math.random()*UNKNOWN.length);
+        if(index===memory.lastUnknown) index=(index+1+Math.floor(Math.random()*(UNKNOWN.length-1)))%UNKNOWN.length;
+        memory.lastUnknown=index;
+        return UNKNOWN[index];
+      };
+
+      const form=document.querySelector(".friend-ask");
+      const input=form.querySelector("input");
+      const button=form.querySelector("button");
+      const list=document.querySelector(".friend-chat-history");
+      const memory={counts:Object.create(null),lastUnknown:-1};
+      let nextId=0;
+      let responseAt=0;
+      let chapterComplete=new URLSearchParams(location.search).get("chapter1")==="complete";
+      try { chapterComplete ||= localStorage.getItem("cat-game-chapter1-complete")==="true"; } catch { /* opcional */ }
+      input.addEventListener("input",()=>{button.disabled=!input.value.trim();});
+      const addMessage=(speaker,text)=>{
+        const item=document.createElement("li"); item.className=`friend-message friend-message--${speaker}`;
+        const label=document.createElement("span"); label.textContent=speaker==="user"?"TÚ":"FRIEND";
+        const body=document.createElement("p"); body.textContent=text;
+        item.append(label,body); list.append(item); item.scrollIntoView({block:"nearest",behavior:"smooth"});
+      };
+      form.addEventListener("submit",(event)=>{
         event.preventDefault();
-        const text = input.value.trim();
-        if (!text) return;
-        questions.push(text);
-        if (questions.length > 3) questions.shift();
-        list.replaceChildren(...questions.map((question) => {
-          const item = document.createElement("li");
-          item.textContent = question;
-          return item;
-        }));
-        input.value = "";
+        const text=input.value.trim(); if(!text) return;
+        addMessage("user",text);
+        const reply=findReply(text,memory,chapterComplete);
+        input.value=""; button.disabled=true;
+        const now=Date.now(); const delay=Math.max(0,responseAt-now)+560+Math.round(Math.random()*420);
+        responseAt=now+delay;
+        window.setTimeout(()=>addMessage("friend",reply),delay);
       });
     })();
   </script>
