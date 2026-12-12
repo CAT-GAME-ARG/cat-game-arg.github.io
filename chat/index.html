@@ -15,13 +15,16 @@
     .friend-video__back { object-fit:cover; filter:blur(28px) brightness(.45); transform:scale(1.15); }
     .friend-video__front { object-fit:contain; }
     @media (max-aspect-ratio:3/4) { .friend-video__front { object-fit:cover; } }
-    .friend-chat-history { position:absolute; z-index:2; left:50%; bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px); width:min(92vw,560px); max-height:min(36dvh,380px); transform:translateX(-50%); display:flex; flex-direction:column; gap:7px; margin:0; padding:8px 5px; list-style:none; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgb(255 255 255 / 20%) transparent; color:var(--whisper); text-shadow:0 0 10px var(--void),0 1px 2px var(--void); }
-    .friend-message { width:fit-content; max-width:92%; padding:5px 8px; background:rgb(0 0 0 / 34%); border-left:1px solid rgb(255 255 255 / 38%); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
-    .friend-message--user { align-self:flex-end; border-left:0; border-right:1px solid rgb(255 255 255 / 38%); text-align:right; }
-    .friend-message--friend { align-self:flex-start; color:var(--friend); }
-    .friend-message span { display:block; margin-bottom:2px; color:rgb(230 224 222 / 58%); font-size:9px; letter-spacing:.12em; }
+    .friend-chat-history { position:absolute; z-index:2; left:50%; bottom:calc(max(20px,env(safe-area-inset-bottom)) + 56px); width:min(92vw,620px); max-height:min(48dvh,460px); transform:translateX(-50%); display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:10px; margin:0; padding:14px 8px; list-style:none; overflow:hidden; color:var(--whisper); text-shadow:0 0 10px var(--void),0 1px 2px var(--void); pointer-events:none; }
+    .friend-message { width:fit-content; max-width:94%; padding:5px 12px; background:rgb(0 0 0 / 28%); border:0; border-radius:2px; text-align:center; font-size:13px; line-height:1.45; overflow-wrap:anywhere; transition:opacity .65s ease,transform .65s ease,filter .65s ease; }
+    .friend-message--user { align-self:center; }
+    .friend-message--friend { align-self:center; color:var(--friend); }
+    .friend-message span { display:block; margin-bottom:2px; color:rgb(230 224 222 / 48%); font-size:9px; letter-spacing:.16em; }
     .friend-message p { margin:0; }
-    .friend-message--friend p { font-size:clamp(14px,2.1vw,18px); }
+    .friend-message--friend p { font-size:clamp(15px,2.2vw,19px); }
+    .friend-message:nth-last-child(2) { opacity:.48; filter:blur(.25px); transform:scale(.97); }
+    .friend-message:nth-last-child(3) { opacity:.2; filter:blur(.6px); transform:scale(.94); }
+    .friend-message:nth-last-child(n+4) { opacity:0; filter:blur(2px); transform:translateY(-8px) scale(.92); }
     .friend-ask { position:absolute; z-index:3; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); width:min(92vw,500px); transform:translateX(-50%); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; margin:0; }
     .friend-ask input { width:100%; min-width:0; height:40px; padding:0 14px; border:1px solid rgb(255 255 255 / 14%); border-radius:2px; background:rgb(0 0 0 / 48%); backdrop-filter:blur(6px); color:var(--whisper); font:16px "Segoe UI",Roboto,system-ui,sans-serif; outline:none; user-select:text; }
     .friend-ask input::placeholder { color:rgb(230 224 222 / 55%); }
@@ -203,7 +206,8 @@
         const item=document.createElement("li"); item.className=`friend-message friend-message--${speaker}`;
         const label=document.createElement("span"); label.textContent=speaker==="user"?"TÚ":"FRIEND";
         const body=document.createElement("p"); body.textContent=text;
-        item.append(label,body); list.append(item); item.scrollIntoView({block:"nearest",behavior:"smooth"});
+        item.append(label,body); list.append(item);
+        while(list.children.length>4) list.firstElementChild.remove();
       };
       form.addEventListener("submit",(event)=>{
         event.preventDefault();
